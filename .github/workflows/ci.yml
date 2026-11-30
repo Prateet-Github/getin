@@ -25,5 +25,7 @@ jobs:
           pip install .
 
       - name: Verify application imports
+        env:
+          APP_ENV: test
         run: |
           python -c "from app.main import app; print(app.title)"
