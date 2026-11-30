@@ -1,7 +1,9 @@
 from fastapi import FastAPI
 
+from app.core.config import settings
+
 app = FastAPI(
-    title="Ticket Booking System",
+    title=settings.app_name,
     description="A distributed movie ticket booking backend",
     version="0.1.0",
 )
