@@ -7,7 +7,13 @@ name = "ticket-booking-system"
 version = "0.1.0"
 description = "A distributed movie ticket booking backend"
 requires-python = ">=3.12"
-dependencies = ["fastapi", "uvicorn[standard]", "pydantic-settings"]
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "pydantic-settings",
+  "sqlalchemy",
+  "psycopg[binary]",
+]
 
 [tool.setuptools.packages.find]
 include = ["app*"]
