@@ -27,5 +27,8 @@ jobs:
       - name: Verify application imports
         env:
           APP_ENV: test
+          POSTGRES_DB: ticket_booking_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test_password
         run: |
           python -c "from app.main import app; print(app.title)"
