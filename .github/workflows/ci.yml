@@ -30,5 +30,6 @@ jobs:
           POSTGRES_DB: ticket_booking_test
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: test_password
+          JWT_SECRET_KEY: test-secret-key-for-ci-only
         run: |
           python -c "from app.main import app; print(app.title)"
