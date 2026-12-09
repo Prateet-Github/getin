@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.controllers import auth as auth_controller
 from app.db.session import get_db
-from app.schemas.auth import UserLogin, UserRegister, UserResponse
+from app.schemas.auth import TokenResponse, UserLogin, UserRegister, UserResponse
 
 from app.api.dependencies import get_current_user
 from app.models.user import User
@@ -21,9 +21,7 @@ def register(
 ):
     return auth_controller.register(db, payload)
 
-@router.post(
-    "/login",
-)
+@router.post("/login", response_model=TokenResponse)
 def login(
     payload: UserLogin,
     db: Session = Depends(get_db),
