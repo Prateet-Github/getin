@@ -1,14 +1,22 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, String
+from sqlalchemy import DateTime, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
-
 class City(Base):
     __tablename__ = "cities"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "name",
+            "state",
+            "country",
+            name="uq_city_name_state_country",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
