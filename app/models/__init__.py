@@ -2,5 +2,6 @@ from app.models.base import Base
 from app.models.user import User
 from app.models.city import City
 from app.models.cinema import Cinema
+from app.models.screen import Screen
 
-__all__ = ["Base", "User", "City", "Cinema"]
+__all__ = ["Base", "User", "City", "Cinema", "Screen"]
