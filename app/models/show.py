@@ -2,16 +2,37 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    CheckConstraint,
     DateTime,
     ForeignKey,
-    Integer,
+    literal_column,
 )
+from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 
+
 class Show(Base):
     __tablename__ = "shows"
+
+    __table_args__ = (
+        CheckConstraint(
+            "end_time > start_time",
+            name="ck_show_valid_time",
+        ),
+        ExcludeConstraint(
+            ("screen_id", "="),
+            (
+                literal_column(
+                    "tstzrange(start_time, end_time, '[)')"
+                ),
+                "&&",
+            ),
+            using="gist",
+            name="excl_show_screen_time",
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
