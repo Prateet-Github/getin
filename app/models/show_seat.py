@@ -8,6 +8,7 @@ from sqlalchemy import (
     ForeignKey,
     Numeric,
     UniqueConstraint,
+    CheckConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -29,6 +30,10 @@ class ShowSeat(Base):
             "show_id",
             "seat_id",
             name="uq_show_seat",
+        ),
+        CheckConstraint(
+            "price > 0", 
+            name="ck_show_seat_positive_price",
         ),
     )
 
