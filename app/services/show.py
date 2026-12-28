@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -46,7 +44,7 @@ def create_show(db: Session, payload: ShowCreate) -> Show:
             ShowSeat(
                 show_id=show.id,
                 seat_id=seat.id,
-                price=Decimal(str(payload.seat_price)),
+                price=payload.seat_price,
                 status=SeatStatus.AVAILABLE,
             )
             for seat in seats
