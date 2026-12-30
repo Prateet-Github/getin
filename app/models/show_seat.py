@@ -26,17 +26,33 @@ class ShowSeat(Base):
     __tablename__ = "show_seats"
 
     __table_args__ = (
-        UniqueConstraint(
-            "show_id",
-            "seat_id",
-            name="uq_show_seat",
-        ),
-        CheckConstraint(
-            "price > 0", 
-            name="ck_show_seat_positive_price",
-        ),
-    )
-
+    UniqueConstraint(
+        "show_id",
+        "seat_id",
+        name="uq_show_seat",
+    ),
+    CheckConstraint(
+        "price > 0",
+        name="ck_show_seat_positive_price",
+    ),
+    CheckConstraint(
+        """
+        (
+            status = 'LOCKED'
+            AND locked_until IS NOT NULL
+            AND locked_by IS NOT NULL
+        )
+        OR
+        (
+            status IN ('AVAILABLE', 'BOOKED')
+            AND locked_until IS NULL
+            AND locked_by IS NULL
+        )
+        """,
+        name="ck_show_seat_lock_state",
+    ),
+)
+    
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,
         default=uuid.uuid4,
@@ -69,4 +85,14 @@ class ShowSeat(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
+    )
+
+    locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    locked_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=True,
     )
