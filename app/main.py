@@ -4,6 +4,7 @@ from app.core.config import settings
 from app.api.routes.health import router as health_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.show import router as shows_router
+from app.api.routes.seat import router as seats_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -14,3 +15,4 @@ app = FastAPI(
 app.include_router(health_router, prefix="/health", tags=["Health"])
 app.include_router(auth_router, prefix="/auth", tags=["Authentication"])
 app.include_router(shows_router, prefix="/shows", tags=["Shows"])
+app.include_router(seats_router)
