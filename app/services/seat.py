@@ -1,0 +1,57 @@
+
+from datetime import datetime, timedelta, timezone
+import uuid
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models.show_seat import ShowSeat, SeatStatus
+
+def hold_seats(
+    db: Session,
+    show_id: uuid.UUID,
+    seat_ids: list[uuid.UUID],
+    user_id: uuid.UUID,
+) -> list[ShowSeat]:
+    if not seat_ids:
+        raise ValueError("At least one seat must be selected")
+
+    if len(seat_ids) != len(set(seat_ids)):
+        raise ValueError("Duplicate seat IDs are not allowed")
+
+    now = datetime.now(timezone.utc)
+    locked_until = now + timedelta(minutes=5)
+
+    try:
+        seats = db.scalars(
+            select(ShowSeat)
+            .where(
+                ShowSeat.show_id == show_id,
+                ShowSeat.seat_id.in_(seat_ids),
+            )
+            .order_by(ShowSeat.seat_id)
+            .with_for_update()
+        ).all()
+
+        if len(seats) != len(seat_ids):
+            raise ValueError("One or more seats do not exist for this show")
+
+        for seat in seats:
+            if seat.status == SeatStatus.BOOKED:
+                raise ValueError("One or more seats are already booked")
+
+            if seat.status == SeatStatus.LOCKED:
+                if seat.locked_until > now:
+                    raise ValueError("One or more seats are currently held")
+
+            seat.status = SeatStatus.LOCKED
+            seat.locked_by = user_id
+            seat.locked_until = locked_until
+
+        db.commit()
+
+        return seats
+
+    except Exception:
+        db.rollback()
+        raise
