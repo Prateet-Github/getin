@@ -6,6 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.models.show_seat import ShowSeat, SeatStatus
 
+from sqlalchemy import select
+
+from app.models.seat import Seat
+from app.models.show import Show
+
 def hold_seats(
     db: Session,
     show_id: uuid.UUID,
@@ -149,3 +154,21 @@ def expire_seat_holds(db: Session) -> int:
     except Exception:
         db.rollback()
         raise
+
+def get_show_seats(
+    db: Session,
+    show_id: uuid.UUID,
+):
+    show = db.get(Show, show_id)
+
+    if show is None:
+        raise ValueError("Show not found")
+
+    seats = db.execute(
+        select(ShowSeat, Seat)
+        .join(Seat, ShowSeat.seat_id == Seat.id)
+        .where(ShowSeat.show_id == show_id)
+        .order_by(Seat.row, Seat.number)
+    ).all()
+
+    return seats    
