@@ -6,6 +6,7 @@ from app.api.routes.auth import router as auth_router
 from app.api.routes.show import router as shows_router
 from app.api.routes.seat import router as seats_router
 from app.api.routes.show_seat import router as show_seats_router
+from app.api.routes.booking import router as bookings_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -18,3 +19,4 @@ app.include_router(auth_router, prefix="/auth", tags=["Authentication"])
 app.include_router(shows_router, prefix="/shows", tags=["Shows"])
 app.include_router(seats_router)
 app.include_router(show_seats_router)
+app.include_router(bookings_router)
